@@ -99,4 +99,4 @@ def interactive_tuner(folder_path: str):
 
 
 if __name__ == "__main__":
-    interactive_tuner(r"C:\Users\nitai\Desktop\ARIS_DATA\clay_dark_underblack_24_exp16\feed_1")
+    interactive_tuner(r"C:\Users\nitai\Desktop\ARIS_DATA\phase1_12\feed_45")
