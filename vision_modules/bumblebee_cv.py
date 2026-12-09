@@ -49,12 +49,23 @@ class BumbleBeeCv(ArisCvAc):
         return img
 
     def _preprocess(self, gray_img: np.ndarray) -> np.ndarray:
+        """
+            Applies edge-preserving bilateral filtering (smooths out floor smudges while keeping
+            the larva's curved boundary crisp) followed by mild unsharp masking.
+        """
         bilateral = cv2.bilateralFilter(gray_img, d=7, sigmaColor=35, sigmaSpace=35)
         gaussian = cv2.GaussianBlur(bilateral, (0, 0), sigmaX=2.5)
         sharpened = cv2.addWeighted(bilateral, 1.4, gaussian, -0.4, 0)
         return sharpened
 
     def _enforce_croissant_outline(self, raw_larva_mask: np.ndarray) -> np.ndarray:
+        """
+            Enforces a smooth, organic 'croissant' contour by:
+            1. Filling small internal holes inside the larva.
+            2. Using Distance-Transform Core Pruning to sever any thin bridges/tails connected
+               to glare halos or well-floor residue.
+            3. Reconstructing the smooth curved outline via circular disk dilation & Fourier/Gaussian contour smoothing.
+        """
         contours, _ = cv2.findContours(raw_larva_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         if not contours:
             return raw_larva_mask
@@ -89,6 +100,15 @@ class BumbleBeeCv(ArisCvAc):
             cv2.imwrite(str(output_path), debug_img)
 
     def analyze_photo(self, image_path: str) -> Tuple[Tuple[float, float], float, float]:
+        """
+            Analyzes the image of a larva from a file path and returns the relevant parameters for the system.
+            :param image_path: Path string to the larva image to be analyzed.
+            :return: Returns a tuple with 3 parameters:
+                - The first - tuple of x, y offset from the center of the well to the larva center
+                - The second - Volume/area of the larva
+                - The third - Larva height (in millimeters)
+        """
+
         gray = self._load_and_validate(image_path)
         img_h, img_w = gray.shape[:2]
 
