@@ -23,6 +23,17 @@ class BumbleBeeCv(ArisCvAc):
         min_larva_area_px: int = 1200,
         save_debug: bool = True,
     ):
+        """
+            :param lower_ir_thresh: Minimum intensity for larva body (set ~125-135 to ignore floor smudges).
+            :param upper_ir_thresh: Cutoff intensity where specular LED glare starts (~220-235).
+            :param roi_radius_px: Radius of the circular mask inside the target well rim.
+            :param well_center_px: (x, y) center of the target well.
+            :param glare_halo_pad_px: Pixels to expand around ultra-white glare spots to eat their blurry halos.
+            :param croissant_smooth_px: Radius of the circular rolling-ball filter that forces a smooth croissant outline
+                                        and shears off thin glare/smudge protrusions.
+            :param mm_per_pixel: Calibration factor.
+            :param min_larva_area_px: Minimum pixel area for a valid larva.
+        """
         super().__init__()
         self.lower_ir_thresh = lower_ir_thresh
         self.upper_ir_thresh = upper_ir_thresh
